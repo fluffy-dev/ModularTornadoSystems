@@ -1,0 +1,44 @@
+[
+  {
+    "test_name": "Positive: Time synchronization check",
+    "test_type": "network_time_check",
+    "enabled": true,
+    "params": {
+      "url": "https://tools.aimylogic.com/api/now?tz=Asia/Novosibirsk&format=dd/MM/yyyy",
+      "max_delta_seconds": 5
+    }
+  },
+  {
+    "test_name": "Negative: Time synchronization check with small delta",
+    "test_type": "network_time_check",
+    "enabled": true,
+    "params": {
+      "url": "https://tools.aimylogic.com/api/now?tz=Asia/Novosibirsk&format=dd/MM/yyyy",
+      "max_delta_seconds": 0
+    }
+  },
+  {
+    "test_name": "Positive: CPU load check",
+    "test_type": "system_cpu_load_check",
+    "enabled": true,
+    "params": {
+      "max_load_percent": 50,
+      "duration_seconds": 30
+    }
+  },
+  {
+    "test_name": "Negative: CPU load check with unrealistically low threshold",
+    "test_type": "system_cpu_load_check",
+    "enabled": true,
+    "params": {
+      "max_load_percent": 1,
+      "duration_seconds": 5
+    }
+  },
+  {
+    "test_name": "Disabled Test Example",
+    "test_type": "network_time_check",
+    "enabled": false,
+    "params": {}
+  }
+]
