@@ -8,14 +8,15 @@ class NetworkTimeAdapter(BaseAdapter):
     def execute(self) -> tuple[bool, str]:
         """Executes the time synchronization test.
 
-        Fetches the current time from a specified API endpoint and compares it
-        with the local machine time. The test passes if the difference is
-        within a given threshold.
+        Fetches the current time from a specified API endpoint, parses the JSON
+        response to get a Unix timestamp, and compares it with the local
+
+        machine time. The test passes if the difference is within a given
+        threshold.
 
         Returns:
             tuple[bool, str]: A tuple containing a boolean indicating the
             test result (True for pass, False for fail) and a descriptive
-
             message.
         """
         url = self.test_case["params"]["url"]
@@ -25,11 +26,11 @@ class NetworkTimeAdapter(BaseAdapter):
             response = requests.get(url, timeout=10)
             response.raise_for_status()
 
-            server_time_str = response.text
-            # The API returns time in "dd/MM/yyyy HH:mm:ss" format
-            # We need to adapt the format string to parse it correctly.
-            # Example response: "03/10/2025 20:45:10"
-            server_time = datetime.strptime(server_time_str, "%d/%m/%Y %H:%M:%S")
+            data = response.json()
+
+            server_timestamp_ms = data["timestamp"]
+            server_time = datetime.fromtimestamp(server_timestamp_ms / 1000)
+
             local_time = datetime.now()
 
             time_difference = abs((server_time - local_time).total_seconds())
@@ -43,7 +44,7 @@ class NetworkTimeAdapter(BaseAdapter):
 
         except requests.exceptions.RequestException as e:
             return (False, f"Network request failed: {e}")
-        except ValueError as e:
-            return (False, f"Failed to parse server time response: {e}")
+        except (KeyError, TypeError) as e:
+            return (False, f"Failed to get 'timestamp' from API response: {e}")
         except Exception as e:
             return (False, f"An unexpected error occurred: {e}")
