@@ -1,5 +1,9 @@
 import logging
 import sys
+import os
+
+LOG_DIR = "results"
+LOG_FILE = os.path.join(LOG_DIR, "test_log.log")
 
 def setup_logger() -> logging.Logger:
     """Configures and returns a logger for the application.
@@ -10,6 +14,13 @@ def setup_logger() -> logging.Logger:
     Returns:
         logging.Logger: The configured logger instance.
     """
+
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+    except OSError as e:
+        print(f"Error creating log directory {LOG_DIR}: {e}")
+        sys.exit(1)
+
     logger = logging.getLogger("TestFramework")
     logger.setLevel(logging.INFO)
 
@@ -23,7 +34,7 @@ def setup_logger() -> logging.Logger:
     )
 
     # File handler
-    file_handler = logging.FileHandler("results/test_log.log", mode='w')
+    file_handler = logging.FileHandler(LOG_FILE, mode='w')
     file_handler.setFormatter(formatter)
     logger.addHandler(file_handler)
 
